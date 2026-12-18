@@ -1,0 +1,22 @@
+[package]
+name = "logpulse"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+description = "Streaming log viewer with a TUI and an anomaly detector for JSON and Nginx logs"
+license = "MIT"
+repository = "https://github.com/kahl-desifn/logpulse"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+crossterm = "0.28"
+ratatui = "0.29"
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

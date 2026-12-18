@@ -1,0 +1,14 @@
+binary: logpulse 0.1.0
+ok 01  every generated line is parsed
+ok 02  peak memory stays under 80 MB for a 5950515-byte file
+ok 03  the injected error minute is flagged
+ok 04  the injected latency minute is flagged
+ok 05  the quiet minute is flagged
+ok 06  --fail-on-finding exits 1 when something is flagged
+ok 07  a clean log reports no anomalies
+ok 08  JSON logs parse and their errors are counted
+ok 09  unparseable lines are counted, not fatal
+ok 10  the screen renders with the totals on it
+ok 11  a missing file is a clean failure
+----
+e2e: 11 checks, 0 failures (fixture 58005 lines, 5950515 bytes)

@@ -1,0 +1,25 @@
+# cargo test --all
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test a_flat_log_has_no_findings ... ok
+test a_quiet_minute_in_a_busy_log_is_a_traffic_drop ... ok
+test an_injected_error_burst_is_found_and_located ... ok
+test an_injected_latency_spike_is_found ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 6 tests
+test a_bad_timestamp_keeps_the_line_but_drops_the_time ... ok
+test a_combined_line_gives_status_path_client_and_latency ... ok
+test a_common_line_has_no_latency_rather_than_a_guess ... ok
+test a_json_line_gives_level_and_latency ... ok
+test auto_format_picks_the_right_parser ... ok
+test garbage_returns_none_and_never_panics ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test a_flat_log_says_there_is_nothing_anomalous ... ok
+test the_screen_shows_the_totals_and_the_paths ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
