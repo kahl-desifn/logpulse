@@ -77,9 +77,14 @@ impl Event {
     }
 
     /// Whether this line counts as a server error.
+    ///
+    /// Only a real 5xx counts: a status outside 100-599 is a broken log line,
+    /// not a server error, and counting it as one would invent outages.
     #[must_use]
     pub fn is_error(&self) -> bool {
-        self.status.is_some_and(|status| status >= 500) || self.level == Some(Level::Error)
+        self.status
+            .is_some_and(|status| (500..=599).contains(&status))
+            || self.level == Some(Level::Error)
     }
 
     /// Whether this line counts as a client error.

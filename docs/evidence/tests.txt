@@ -9,6 +9,16 @@ test a_quiet_minute_in_a_busy_log_is_a_traffic_drop ... ok
 test an_injected_error_burst_is_found_and_located ... ok
 test an_injected_latency_spike_is_found ... ok
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 8 tests
+test a_file_of_only_newlines_is_all_unparsed ... ok
+test a_file_without_a_trailing_newline_still_counts_its_last_line ... ok
+test a_very_long_line_is_read_and_does_not_eat_the_next_one ... ok
+test an_empty_file_is_a_clean_zero_scan ... ok
+test crlf_line_endings_are_read_the_same_as_lf ... ok
+test invalid_utf8_does_not_stop_the_scan ... ok
+test json_with_unknown_fields_and_string_numbers_is_handled ... ok
+test odd_values_do_not_panic_and_do_not_invent_numbers ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 running 6 tests
 test a_bad_timestamp_keeps_the_line_but_drops_the_time ... ok
 test a_combined_line_gives_status_path_client_and_latency ... ok
@@ -20,6 +30,6 @@ test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 2 tests
 test a_flat_log_says_there_is_nothing_anomalous ... ok
 test the_screen_shows_the_totals_and_the_paths ... ok
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

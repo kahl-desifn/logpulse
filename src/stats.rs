@@ -84,6 +84,8 @@ pub struct Stats {
     pub minutes: Vec<Minute>,
     /// Paths with their counts.
     pub paths: HashMap<String, u64>,
+    /// Reused buffer for the path key, so a hit does not allocate.
+    scratch: String,
     /// Smallest count currently kept in `paths`, for the eviction rule.
     floor: u64,
 }
@@ -124,9 +126,14 @@ impl Stats {
 
     fn add_path(&mut self, path: &str) {
         // Paths are grouped by their first segment, so ids in the URL do not
-        // explode the map.
-        let key = first_segment(path);
-        let counter = self.paths.entry(key).or_insert(0);
+        // explode the map. The key is built in a scratch buffer and only cloned
+        // when the path is new, which keeps the common case allocation free.
+        write_segment(&mut self.scratch, path);
+        if let Some(counter) = self.paths.get_mut(self.scratch.as_str()) {
+            *counter += 1;
+            return;
+        }
+        let counter = self.paths.entry(self.scratch.clone()).or_insert(0);
         *counter += 1;
         if self.paths.len() > PATH_LIMIT {
             let floor = self.paths.values().copied().min().unwrap_or(0);
@@ -239,14 +246,21 @@ fn bucket(latency_ms: f64) -> usize {
     }
 }
 
-fn first_segment(path: &str) -> String {
+fn write_segment(out: &mut String, path: &str) {
+    out.clear();
     let without_query = path.split(['?', '#']).next().unwrap_or(path);
     let mut parts = without_query.split('/').filter(|part| !part.is_empty());
     match (parts.next(), parts.next()) {
         (Some(first), Some(second)) if first.len() <= 12 && second.len() <= 24 => {
-            format!("/{first}/{second}")
+            out.push('/');
+            out.push_str(first);
+            out.push('/');
+            out.push_str(second);
         }
-        (Some(first), _) => format!("/{first}"),
-        _ => "/".to_string(),
+        (Some(first), _) => {
+            out.push('/');
+            out.push_str(first);
+        }
+        _ => out.push('/'),
     }
 }

@@ -1,8 +1,8 @@
-=== a 2.8 GB log, scanned twice, on a 2 GB machine ===
-fixture: scripts/genlog.py chunk (30 minutes, 102000 lines) concatenated 300 times
+=== a 2.8 GB log on a 2 GB machine, after the optimization ===
+fixture: scripts/genlog.py chunk (30 minutes, 102000 lines) x 300
 file: 3034539300 bytes (2.83 GB)
 
---- logpulse stats (includes peak RSS from /proc/self/status VmHWM) ---
+--- logpulse stats (peak RSS from /proc/self/status VmHWM) ---
 file: /tmp/big/huge.log
 lines: 29581500
 parsed: 29581500
@@ -17,14 +17,13 @@ latency_p95_ms: 16
 latency_p99_ms: 2048
 minutes: 30
 longest_line_bytes: 105
-peak_rss_kb: 3176
-wall clock: 13392 ms
+peak_rss_kb: 3260
+wall clock: 8709 ms
 
 --- logpulse detect ---
 1791640740	error spike	909000 errors of 1020000 lines (89.1%), baseline 0	181800.00
 1791641520	traffic drop	1500 lines against a baseline of 1020000	680.00
 1791641100	latency spike	mean 2500 ms against a baseline of 20 ms	125.00
-wall clock: 13172 ms
 
 machine: Linux 7.3.4 x86_64 / 1 vCPU / 2 GB RAM
 note: the fixture repeats the same 30 minutes 300 times, so the flagged

@@ -1,0 +1,29 @@
+logpulse 0.1.0, release build, reading one 2.83 GB Nginx log (29,581,500 lines).
+Wall clock around the whole process, peak RSS from /proc/self/status VmHWM.
+Three runs per version, medians reported.
+
+machine: Linux 7.3.4 x86_64 / 1 vCPU (Xeon Platinum 8375C @ 2.90GHz) / 2 GB RAM
+fixture: scripts/genlog.py (30 minutes, 102,000 lines) concatenated 300 times
+
+version                    median wall   throughput   peak RSS
+before the optimization      13,906 ms    208 MB/s      3.1 MB
+after                        8,703 ms    333 MB/s      3.2 MB
+
+Change: 37% faster, same memory, same counts (29,581,500 lines, 909,000 errors,
+298,200 client errors on both versions).
+
+What changed, and why it was worth keeping (the rule is 5% or more on a real
+measurement):
+
+1. The reader used `split(b'\n')`, which allocates a Vec for every line. It now
+   uses `read_until` into one reused buffer. This was the bulk of the gain.
+2. Lines that are valid UTF-8 are parsed straight from the buffer instead of
+   going through `String::from_utf8_lossy`, which copies. Invalid UTF-8 still
+   takes the lossy path, so nothing is dropped.
+3. The path key was built with `format!` for every line. It is now written into
+   a reused String and only cloned when a path is new.
+4. The access-log tail was collected into a Vec just to read its last element;
+   it now uses `Iterator::last`.
+
+Rejected: a faster hash for the path map. It would need a new dependency and the
+profile shows the map is not where the time goes.

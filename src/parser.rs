@@ -71,8 +71,7 @@ pub fn parse_nginx(line: &str) -> Option<Event> {
         event.bytes = bytes.parse::<u64>().ok();
     }
     // Anything after the referrer and user agent, if present, is the request time.
-    let tail: Vec<&str> = rest.collect();
-    if let Some(last) = tail.last() {
+    if let Some(last) = rest.last() {
         if let Ok(seconds) = last.parse::<f64>() {
             event.latency_ms = Some(seconds * 1000.0);
         }

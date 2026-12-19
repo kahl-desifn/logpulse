@@ -19,6 +19,27 @@ Every claim here comes from a command run in this environment. Raw output is in 
 | The screen renders | `print` into a 100x24 buffer, asserting the text on it | `docs/evidence/e2e.txt` check 10, `tests/tui.rs` |
 | Nginx and JSON parsers never panic on garbage | table of malformed lines asserted to return `None` | `tests/parsing.rs::garbage_returns_none_and_never_panics` |
 | A missing file fails cleanly | exit code 2 | `docs/evidence/e2e.txt` check 11 |
+| CRLF line endings read the same as LF | same fixture with `\r\n`, counts compared | `tests/hardening.rs` |
+| A file with no trailing newline keeps its last line | two lines, no final newline | `tests/hardening.rs` |
+| A 1 MB line does not swallow the line after it | 1 MB of junk then a real access line | `tests/hardening.rs` |
+| Invalid UTF-8 does not stop the scan | binary bytes on one line, a real line after it | `tests/hardening.rs` |
+| An empty file is a clean zero scan | empty and newline-only inputs | `tests/hardening.rs` |
+| A status outside 100-599 is not a server error | `9999` counted, not reported as 5xx | `tests/hardening.rs` |
+| Odd JSON is handled without inventing values | unknown fields, string numbers, arrays, `"latency"` in seconds | `tests/hardening.rs` |
+| The reader got 37% faster with the same counts | 2.83 GB file, three runs before and after | `docs/bench.txt` |
+
+## HARDEN notes
+
+- **Where the time went.** `split(b'\n')` allocated a `Vec` per line, `from_utf8_lossy` copied every
+  valid line, and the path key was built with `format!` on every line. Reusing one buffer, parsing
+  valid UTF-8 without a copy, and writing the key into a reused string took the 2.83 GB scan from
+  13.9 s to 8.7 s with identical counts and the same peak RSS. A faster hash for the path map was
+  rejected: it needs a dependency and the profile does not put the map on the hot path.
+- **A bug the audit found.** Any status at or above 500 counted as a server error, so a malformed
+  line claiming status `9999` inflated the error count and could have raised a false error spike.
+  Only a real 5xx now counts, and a test asserts it.
+- **Percentiles are bucket midpoints.** The histogram has 13 log2 buckets, so a 0.5 s sample reports
+  as 256 ms at p50. That is stated in the README and in a test rather than being left implicit.
 
 ## Not verified
 

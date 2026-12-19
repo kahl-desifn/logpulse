@@ -51,7 +51,8 @@ the macOS runners for this repository are cancelled in the queue. Build from sou
   (seconds), `level`/`severity`, `bytes`, `client`/`remote_addr`.
 
 A line no parser understands is counted as `unparsed` and the scan continues; invalid UTF-8 is
-replaced, not fatal.
+replaced, not fatal. A status outside 100-599 is treated as a broken log line: it is counted, but it
+is not reported as a server error.
 
 ## How it stays flat
 
@@ -75,12 +76,16 @@ the smallest counters are dropped when the map is full).
 Measured on 1 vCPU (Xeon Platinum 8375C), 2 GB RAM, release build, reading a 2.83 GB Nginx log with
 29,581,500 lines:
 
-| Run | Wall clock | Peak RSS |
-| --- | --- | --- |
-| `stats` | 13.4 s (about 220 MB/s) | 3.1 MB |
-| `detect` | 13.2 s | 3.2 MB |
+| Run | Wall clock | Throughput | Peak RSS |
+| --- | --- | --- | --- |
+| `stats` | 8.7 s | about 333 MB/s | 3.2 MB |
+| `detect` | 8.7 s | about 333 MB/s | 3.2 MB |
 
-Raw output, the fixture generator and the method are in `docs/evidence/memory.txt`.
+The first version of the reader took 13.9 s (208 MB/s) on the same file; reusing one line buffer
+instead of allocating per line, parsing valid UTF-8 without a copy, and writing the path key into a
+reused string brought it to 8.7 s with the same memory and the same counts. The before/after and what
+was rejected are in `docs/bench.txt`; raw output, the fixture generator and the method are in
+`docs/evidence/memory.txt`.
 
 ## Accuracy
 

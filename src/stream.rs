@@ -38,17 +38,31 @@ pub fn scan(path: &Path, format: Format) -> Result<Scan> {
 ///
 /// Returns an error when reading fails.
 pub fn scan_reader<R: BufRead>(reader: R, format: Format) -> Result<Scan> {
+    let mut reader = reader;
     let mut scan = Scan::default();
-    let mut buffer = Vec::with_capacity(1024);
-    for line in reader.split(b'\n') {
-        let line = line.context("reading a line")?;
-        scan.longest_line = scan.longest_line.max(line.len());
+    // One buffer for the whole file: no per-line allocation, and the parse
+    // borrows it, so a 2 GB file costs the same memory as a 2 MB one.
+    let mut buffer: Vec<u8> = Vec::with_capacity(1024);
+    loop {
         buffer.clear();
-        buffer.extend_from_slice(&line);
-        // A log line is text; invalid UTF-8 is replaced rather than dropped, so
-        // a binary byte in the middle of a file does not end the scan.
-        let text = String::from_utf8_lossy(&buffer);
-        match format.parse(&text) {
+        let read = reader
+            .read_until(b'\n', &mut buffer)
+            .context("reading a line")?;
+        if read == 0 {
+            break;
+        }
+        let mut line: &[u8] = &buffer;
+        while matches!(line.last(), Some(b'\n' | b'\r')) {
+            line = &line[..line.len() - 1];
+        }
+        scan.longest_line = scan.longest_line.max(line.len());
+        // Valid UTF-8 is the normal case and needs no copy; anything else is
+        // replaced rather than dropped, so a binary byte does not end the scan.
+        let parsed = match std::str::from_utf8(line) {
+            Ok(text) => format.parse(text),
+            Err(_) => format.parse(&String::from_utf8_lossy(line)),
+        };
+        match parsed {
             Some(event) => scan.stats.record(&event),
             None => scan.stats.record_unparsed(),
         }
