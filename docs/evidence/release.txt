@@ -1,0 +1,28 @@
+=== the published v0.1.0 Linux artifact, downloaded and run ===
+logpulse 0.1.0
+logpulse: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), static-pie linked, BuildID[sha1]=f3b672fc96
+--- stats on a generated 12,000-line log ---
+file: /tmp/v.log
+lines: 12000
+parsed: 12000
+unparsed: 0
+errors: 891
+client_errors: 111
+warnings: 0
+bytes: 30542431
+latency_mean_ms: 16.00
+latency_p50_ms: 16
+latency_p95_ms: 16
+latency_p99_ms: 16
+minutes: 12
+longest_line_bytes: 105
+peak_rss_kb: 1240
+--- detect ---
+1791640380	error spike	891 errors of 1000 lines (89.1%), baseline 0	178.20
+--- print (first lines of the rendered screen) ---
+┌scan──────────────────────────────────────────────────────────────────────────────────────────────┐
+│logpulse /tmp/v.log  12000 lines, 12000 parsed, 0 unparsed                                        │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌totals────────────────────────────────────────────────────────────────────────────────────────────┐
+│errors 891  client errors 111  warnings 0  bytes 30542431                                         │
+│latency mean 16.0 ms  p50 16 ms  p95 16 ms  p99 16 ms                                             │

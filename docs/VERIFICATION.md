@@ -19,6 +19,7 @@ Every claim here comes from a command run in this environment. Raw output is in 
 | The screen renders | `print` into a 100x24 buffer, asserting the text on it | `docs/evidence/e2e.txt` check 10, `tests/tui.rs` |
 | Nginx and JSON parsers never panic on garbage | table of malformed lines asserted to return `None` | `tests/parsing.rs::garbage_returns_none_and_never_panics` |
 | A missing file fails cleanly | exit code 2 | `docs/evidence/e2e.txt` check 11 |
+| The published v0.1.0 Linux artifact works | downloaded `logpulse-x86_64-unknown-linux-musl.tar.gz`, ran stats, detect and print on a generated log | `docs/evidence/release.txt` |
 | CRLF line endings read the same as LF | same fixture with `\r\n`, counts compared | `tests/hardening.rs` |
 | A file with no trailing newline keeps its last line | two lines, no final newline | `tests/hardening.rs` |
 | A 1 MB line does not swallow the line after it | 1 MB of junk then a real access line | `tests/hardening.rs` |
