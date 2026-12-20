@@ -40,7 +40,16 @@ the macOS runners for this repository are cancelled in the queue. Build from sou
 | `logpulse view FILE` | Interactive TUI: totals, histogram, busiest paths, anomalies. `q` or Esc quits |
 | `logpulse print FILE` | The same screen rendered once as text, without taking over the terminal |
 
-`--format` is `auto` (default), `nginx` or `json`.
+### Flags
+
+| Flag | Command | Meaning |
+| --- | --- | --- |
+| `--format auto\|nginx\|json` | all | Parser to use; `auto` looks at the first character of each line |
+| `--minutes` | `stats` | Print every per-minute bucket (count, errors, mean and max latency) |
+| `--report-rss` | `stats` | Print peak memory of the process, read from `/proc/self/status` |
+| `--fail-on-finding` | `detect` | Exit 1 when anything was flagged, so cron or CI can alert |
+
+Exit codes: `0` success, `1` with `--fail-on-finding` and at least one finding, `2` any error.
 
 ## Formats
 
@@ -105,6 +114,20 @@ because buckets are wall-clock minutes.
 - No compression, no globs, no stdin yet: one plain file per run.
 - Nginx timestamps are read in UTC; the local offset in the log is not applied to buckets.
 - The TUI reads the whole file before drawing, so it opens on a multi-GB file after the same 13 s scan.
+
+## Roadmap
+
+- Read from stdin and globs (`logpulse stats -` / `logs/*.log`), and compressed `.gz` files.
+- Configurable thresholds: the fixed 3x / +5 / 5% error rule is right for request logs and wrong for
+  quiet services.
+- Apply the log's timezone offset to buckets instead of bucketing in UTC.
+- Follow a growing file (`tail -f` mode) instead of scanning once.
+
+## Unverified
+
+The interactive TUI is rendered into a test buffer and asserted, but nobody has pressed `q` in a real
+terminal here; Windows and macOS binaries are built but only smoke-tested with `--version`. The full
+list is in `docs/VERIFICATION.md`.
 
 ## Development
 

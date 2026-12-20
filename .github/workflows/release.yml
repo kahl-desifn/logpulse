@@ -1,0 +1,72 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            archive: tar.gz
+          # macOS targets are disabled: this repository's macOS jobs are cancelled
+          # after ~15 minutes in the queue (observed on 2026-12-10 for macos-latest
+          # and macos-15-intel), so the release could never publish. Re-enable once
+          # macOS runners actually get picked up.
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            archive: zip
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Install musl (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools
+      - name: Build
+        run: cargo build --release --target ${{ matrix.target }}
+      - name: Smoke test the binary (Linux)
+        if: runner.os == 'Linux'
+        run: ./target/${{ matrix.target }}/release/logpulse --version
+      - name: Package (unix)
+        if: runner.os != 'Windows'
+        run: |
+          cd target/${{ matrix.target }}/release
+          tar czf logpulse-${{ matrix.target }}.tar.gz logpulse
+      - name: Package (windows)
+        if: runner.os == 'Windows'
+        run: |
+          cd target/${{ matrix.target }}/release
+          7z a logpulse-${{ matrix.target }}.zip logpulse.exe
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: logpulse-${{ matrix.target }}
+          path: |
+            target/${{ matrix.target }}/release/logpulse-*.tar.gz
+            target/${{ matrix.target }}/release/logpulse-*.zip
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
